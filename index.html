@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Which Harry Potter Character Are You?</title>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #f0d070;
+    --dark: #0d0a07;
+    --parchment: #f5e6c8;
+    --deep-red: #6b1a1a;
+    --glow: rgba(201,168,76,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    min-height: 100vh;
+    font-family: 'IM Fell English', serif;
+    color: var(--parchment);
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(107,26,26,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(201,168,76,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, rgba(30,20,10,0.8) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .stars {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  }
+  .star {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: var(--gold-light);
+    border-radius: 50%;
+    animation: twinkle var(--d, 3s) ease-in-out infinite;
+    opacity: 0;
+  }
+  @keyframes twinkle {
+    0%,100% { opacity: 0; transform: scale(1); }
+    50% { opacity: var(--o, 0.8); transform: scale(1.5); }
+  }
+
+  .container {
+    position: relative; z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 60px 24px;
+  }
+
+  header { text-align: center; margin-bottom: 60px; }
+
+  .crest {
+    font-size: 64px;
+    margin-bottom: 16px;
+    animation: float 4s ease-in-out infinite;
+    display: block;
+    filter: drop-shadow(0 0 20px var(--glow));
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  h1 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    color: var(--gold);
+    line-height: 1.3;
+    text-shadow: 0 0 40px var(--glow), 0 2px 4px rgba(0,0,0,0.8);
+    letter-spacing: 0.05em;
+  }
+
+  .subtitle {
+    font-style: italic;
+    color: rgba(245,230,200,0.6);
+    margin-top: 12px;
+    font-size: 1rem;
+  }
+
+  .divider {
+    display: flex; align-items: center; gap: 16px;
+    margin: 30px 0;
+    opacity: 0.5;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+  }
+  .divider span { color: var(--gold); font-size: 1.2rem; }
+
+  /* Progress */
+  .progress-bar {
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 4px;
+    height: 6px;
+    margin-bottom: 40px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--deep-red), var(--gold));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+    box-shadow: 0 0 10px var(--glow);
+  }
+  .progress-text {
+    text-align: center;
+    font-family: 'IM Fell English SC', serif;
+    color: rgba(245,230,200,0.5);
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+    letter-spacing: 0.1em;
+  }
+
+  /* Question card */
+  .card {
+    background: linear-gradient(135deg, rgba(20,14,8,0.95), rgba(13,10,7,0.98));
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 4px;
+    padding: 40px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(201,168,76,0.1);
+    animation: fadeIn 0.5s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-num {
+    font-family: 'IM Fell English SC', serif;
+    color: var(--gold);
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    margin-bottom: 16px;
+    opacity: 0.7;
+  }
+
+  .question-text {
+    font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+    line-height: 1.6;
+    margin-bottom: 32px;
+    font-style: italic;
+    color: var(--parchment);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+
+  .options { display: flex; flex-direction: column; gap: 12px; }
+
+  .option {
+    background: rgba(201,168,76,0.04);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 3px;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-family: 'IM Fell English', serif;
+    font-size: 1rem;
+    color: var(--parchment);
+    text-align: left;
+    position: relative;
+    overflow: hidden;
+  }
+  .option::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(201,168,76,0.1), transparent);
+    opacity: 0; transition: opacity 0.25s;
+  }
+  .option:hover { 
+    border-color: var(--gold); 
+    transform: translateX(4px);
+    box-shadow: -4px 0 20px rgba(201,168,76,0.2);
+  }
+  .option:hover::before { opacity: 1; }
+  .option.selected {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.12);
+    box-shadow: 0 0 20px rgba(201,168,76,0.2);
+  }
+
+  .next-btn {
+    margin-top: 28px;
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--deep-red), #8b2222);
+    border: 1px solid rgba(201,168,76,0.4);
+    border-radius: 3px;
+    color: var(--gold);
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    opacity: 0; pointer-events: none;
+    box-shadow: 0 4px 20px rgba(107,26,26,0.4);
+  }
+  .next-btn.visible { opacity: 1; pointer-events: all; }
+  .next-btn:hover {
+    background: linear-gradient(135deg, #8b2222, var(--deep-red));
+    box-shadow: 0 6px 30px rgba(107,26,26,0.6), 0 0 20px var(--glow);
+    transform: translateY(-2px);
+  }
+
+  /* Result */
+  .result-card {
+    background: linear-gradient(135deg, rgba(20,14,8,0.98), rgba(13,10,7,0.99));
+    border: 1px solid rgba(201,168,76,0.35);
+    border-radius: 4px;
+    padding: 50px 40px;
+    text-align: center;
+    box-shadow: 0 20px 80px rgba(0,0,0,0.7), inset 0 1px 0 rgba(201,168,76,0.15);
+    animation: revealResult 0.8s ease;
+  }
+  @keyframes revealResult {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .result-label {
+    font-family: 'IM Fell English SC', serif;
+    color: rgba(245,230,200,0.5);
+    letter-spacing: 0.3em;
+    font-size: 0.75rem;
+    margin-bottom: 12px;
+  }
+
+  .result-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    color: var(--gold);
+    text-shadow: 0 0 60px var(--glow), 0 2px 4px rgba(0,0,0,0.8);
+    margin-bottom: 8px;
+  }
+
+  .result-emoji {
+    font-size: 80px;
+    margin: 24px 0;
+    display: block;
+    filter: drop-shadow(0 0 30px var(--glow));
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .result-house {
+    display: inline-block;
+    padding: 6px 20px;
+    border: 1px solid;
+    border-radius: 2px;
+    font-family: 'IM Fell English SC', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+    margin-bottom: 24px;
+  }
+
+  .result-desc {
+    font-style: italic;
+    line-height: 1.8;
+    color: rgba(245,230,200,0.8);
+    font-size: 1.05rem;
+    max-width: 500px;
+    margin: 0 auto 32px;
+  }
+
+  .traits {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    justify-content: center;
+    margin-bottom: 36px;
+  }
+  .trait {
+    padding: 5px 14px;
+    background: rgba(201,168,76,0.08);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 2px;
+    font-size: 0.8rem;
+    color: var(--gold-light);
+    font-family: 'IM Fell English SC', serif;
+    letter-spacing: 0.05em;
+  }
+
+  .restart-btn {
+    padding: 14px 36px;
+    background: transparent;
+    border: 1px solid var(--gold);
+    border-radius: 3px;
+    color: var(--gold);
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .restart-btn:hover {
+    background: rgba(201,168,76,0.1);
+    box-shadow: 0 0 30px rgba(201,168,76,0.2);
+  }
+
+  /* House colors */
+  .gryffindor { color: #c41e3a; border-color: #c41e3a; }
+  .slytherin { color: #1a7a4a; border-color: #1a7a4a; }
+  .ravenclaw { color: #0e4d92; border-color: #0e4d92; }
+  .hufflepuff { color: #ecb939; border-color: #ecb939; }
+
+  /* Intro */
+  .intro { text-align: center; }
+  .start-btn {
+    margin-top: 36px;
+    padding: 18px 48px;
+    background: linear-gradient(135deg, var(--deep-red), #8b2222);
+    border: 1px solid rgba(201,168,76,0.5);
+    border-radius: 3px;
+    color: var(--gold);
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 30px rgba(107,26,26,0.5);
+  }
+  .start-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(107,26,26,0.7), 0 0 30px var(--glow);
+  }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="container">
+  <header>
+    <span class="crest">⚡</span>
+    <h1>The Sorting Enchantment</h1>
+    <p class="subtitle">Discover which soul from the Wizarding World resides within you</p>
+    <div class="divider"><span>✦</span></div>
+  </header>
+
+  <!-- Intro -->
+  <div id="intro" class="card intro">
+    <p style="font-style:italic; line-height:1.8; color: rgba(245,230,200,0.8); font-size:1.05rem;">
+      The enchanted mirror has been waiting for you. Answer ten questions truthfully, and the ancient magic shall reveal which soul from Hogwarts you carry within you.
+    </p>
+    <p style="margin-top:16px; font-style:italic; color: rgba(245,230,200,0.5); font-size:0.9rem;">
+      There are no wrong answers — only true ones.
+    </p>
+    <button class="start-btn" onclick="startQuiz()">✦ Begin the Enchantment ✦</button>
+  </div>
+
+  <!-- Quiz -->
+  <div id="quiz" class="hidden">
+    <div class="progress-text" id="progressText">Question 1 of 10</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:10%"></div></div>
+    <div class="card" id="questionCard">
+      <div class="question-num" id="questionNum">I · THE FIRST ENCHANTMENT</div>
+      <p class="question-text" id="questionText"></p>
+      <div class="options" id="optionsContainer"></div>
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Continue →</button>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div id="result" class="hidden">
+    <div class="result-card">
+      <div class="result-label">✦ The Mirror Reveals ✦</div>
+      <div class="result-name" id="resultName"></div>
+      <span class="result-emoji" id="resultEmoji"></span>
+      <div class="result-house" id="resultHouse"></div>
+      <p class="result-desc" id="resultDesc"></p>
+      <div class="traits" id="resultTraits"></div>
+      <button class="restart-btn" onclick="restart()">✦ Consult the Mirror Again ✦</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    text: "When faced with a seemingly impossible challenge, you...",
+    options: [
+      { text: "Rush in headfirst — courage is better than caution.", chars: { harry: 3, ron: 2, hermione: 0, draco: 1, luna: 1, neville: 2, dumbledore: 1, voldemort: 1, snape: 0, sirius: 2 } },
+      { text: "Research every possible solution before acting.", chars: { harry: 0, ron: 0, hermione: 3, draco: 1, luna: 1, neville: 0, dumbledore: 2, voldemort: 2, snape: 2, sirius: 0 } },
+      { text: "Find the angle others have overlooked.", chars: { harry: 1, ron: 1, hermione: 1, draco: 1, luna: 3, neville: 0, dumbledore: 3, voldemort: 1, snape: 1, sirius: 1 } },
+      { text: "Rally those around you — strength is in numbers.", chars: { harry: 2, ron: 3, hermione: 1, draco: 0, luna: 2, neville: 1, dumbledore: 1, voldemort: 0, snape: 0, sirius: 2 } },
+    ]
+  },
+  {
+    text: "Which quality do you value most in a friend?",
+    options: [
+      { text: "Unwavering loyalty, no matter the cost.", chars: { harry: 1, ron: 3, hermione: 1, draco: 0, luna: 1, neville: 2, dumbledore: 0, voldemort: 0, snape: 2, sirius: 2 } },
+      { text: "Intelligence and the wisdom to share it.", chars: { harry: 0, ron: 0, hermione: 3, draco: 1, luna: 2, neville: 0, dumbledore: 3, voldemort: 0, snape: 2, sirius: 0 } },
+      { text: "Honesty, even when it stings.", chars: { harry: 2, ron: 1, hermione: 2, draco: 0, luna: 3, neville: 1, dumbledore: 2, voldemort: 0, snape: 1, sirius: 1 } },
+      { text: "Ambition — someone who pushes you to be greater.", chars: { harry: 1, ron: 0, hermione: 1, draco: 3, luna: 0, neville: 0, dumbledore: 1, voldemort: 3, snape: 1, sirius: 0 } },
+    ]
+  },
+  {
+    text: "Your greatest fear is likely...",
+    options: [
+      { text: "Losing the people you love most.", chars: { harry: 3, ron: 1, hermione: 1, draco: 1, luna: 1, neville: 2, dumbledore: 2, voldemort: 0, snape: 3, sirius: 2 } },
+      { text: "Failure — especially public failure.", chars: { harry: 1, ron: 3, hermione: 2, draco: 2, luna: 0, neville: 3, dumbledore: 0, voldemort: 1, snape: 1, sirius: 0 } },
+      { text: "Being ordinary. Forgotten. Insignificant.", chars: { harry: 0, ron: 1, hermione: 0, draco: 1, luna: 0, neville: 0, dumbledore: 0, voldemort: 3, snape: 0, sirius: 1 } },
+      { text: "Death — or whatever lies beyond it.", chars: { harry: 1, ron: 0, hermione: 1, draco: 0, luna: 1, neville: 1, dumbledore: 3, voldemort: 3, snape: 0, sirius: 1 } },
+    ]
+  },
+  {
+    text: "On a free Saturday at Hogwarts, you'd most likely be found...",
+    options: [
+      { text: "On the Quidditch pitch — or anywhere outdoors.", chars: { harry: 3, ron: 2, hermione: 0, draco: 2, luna: 1, neville: 0, dumbledore: 0, voldemort: 0, snape: 0, sirius: 2 } },
+      { text: "Deep in the library, three books open at once.", chars: { harry: 0, ron: 0, hermione: 3, draco: 0, luna: 1, neville: 1, dumbledore: 2, voldemort: 2, snape: 2, sirius: 0 } },
+      { text: "Wandering the grounds, lost in thought.", chars: { harry: 1, ron: 0, hermione: 1, draco: 0, luna: 3, neville: 2, dumbledore: 2, voldemort: 1, snape: 2, sirius: 1 } },
+      { text: "Playing Wizard Chess or pranking someone.", chars: { harry: 1, ron: 3, hermione: 0, draco: 1, luna: 0, neville: 0, dumbledore: 0, voldemort: 0, snape: 0, sirius: 3 } },
+    ]
+  },
+  {
+    text: "When someone wrongs you, you...",
+    options: [
+      { text: "Confront them directly. You say what needs to be said.", chars: { harry: 3, ron: 2, hermione: 1, draco: 1, luna: 0, neville: 1, dumbledore: 1, voldemort: 1, snape: 0, sirius: 3 } },
+      { text: "Plan carefully before acting — patience is power.", chars: { harry: 0, ron: 0, hermione: 1, draco: 2, luna: 0, neville: 0, dumbledore: 3, voldemort: 3, snape: 3, sirius: 0 } },
+      { text: "Try to understand why they did it before judging.", chars: { harry: 1, ron: 0, hermione: 2, draco: 0, luna: 3, neville: 2, dumbledore: 2, voldemort: 0, snape: 1, sirius: 0 } },
+      { text: "Forgive quickly — grudges are heavy to carry.", chars: { harry: 1, ron: 1, hermione: 0, draco: 0, luna: 2, neville: 3, dumbledore: 1, voldemort: 0, snape: 0, sirius: 1 } },
+    ]
+  },
+  {
+    text: "Which magical object calls to you most?",
+    options: [
+      { text: "The Cloak of Invisibility — to move unseen.", chars: { harry: 3, ron: 1, hermione: 0, draco: 1, luna: 2, neville: 1, dumbledore: 2, voldemort: 1, snape: 1, sirius: 2 } },
+      { text: "The Elder Wand — to command power none can match.", chars: { harry: 0, ron: 1, hermione: 0, draco: 2, luna: 0, neville: 0, dumbledore: 1, voldemort: 3, snape: 1, sirius: 1 } },
+      { text: "The Resurrection Stone — to speak with those lost.", chars: { harry: 2, ron: 0, hermione: 1, draco: 0, luna: 2, neville: 1, dumbledore: 3, voldemort: 3, snape: 3, sirius: 1 } },
+      { text: "A Pensieve — to revisit memories and find truth.", chars: { harry: 1, ron: 0, hermione: 3, draco: 0, luna: 3, neville: 2, dumbledore: 2, voldemort: 1, snape: 2, sirius: 0 } },
+    ]
+  },
+  {
+    text: "Others would describe you as...",
+    options: [
+      { text: "Brave and a bit reckless.", chars: { harry: 3, ron: 2, hermione: 0, draco: 0, luna: 0, neville: 1, dumbledore: 0, voldemort: 0, snape: 0, sirius: 3 } },
+      { text: "Clever and occasionally insufferable.", chars: { harry: 0, ron: 0, hermione: 3, draco: 2, luna: 0, neville: 0, dumbledore: 1, voldemort: 2, snape: 2, sirius: 0 } },
+      { text: "Kind-hearted and underestimated.", chars: { harry: 1, ron: 1, hermione: 0, draco: 0, luna: 2, neville: 3, dumbledore: 0, voldemort: 0, snape: 0, sirius: 0 } },
+      { text: "Mysterious — hard to read, even by those close to you.", chars: { harry: 0, ron: 0, hermione: 1, draco: 1, luna: 3, neville: 0, dumbledore: 3, voldemort: 2, snape: 3, sirius: 1 } },
+    ]
+  },
+  {
+    text: "Your moral compass points toward...",
+    options: [
+      { text: "Justice — wrongs must be made right, always.", chars: { harry: 3, ron: 1, hermione: 2, draco: 0, luna: 1, neville: 2, dumbledore: 2, voldemort: 0, snape: 1, sirius: 2 } },
+      { text: "Knowledge — understanding is the highest good.", chars: { harry: 0, ron: 0, hermione: 3, draco: 0, luna: 2, neville: 0, dumbledore: 3, voldemort: 1, snape: 2, sirius: 0 } },
+      { text: "Survival — you do what must be done.", chars: { harry: 1, ron: 0, hermione: 0, draco: 3, luna: 0, neville: 0, dumbledore: 0, voldemort: 3, snape: 2, sirius: 1 } },
+      { text: "Love — it is the most powerful force there is.", chars: { harry: 2, ron: 2, hermione: 1, draco: 0, luna: 3, neville: 2, dumbledore: 2, voldemort: 0, snape: 3, sirius: 2 } },
+    ]
+  },
+  {
+    text: "In a crisis, your role is usually...",
+    options: [
+      { text: "The one who acts while others stand frozen.", chars: { harry: 3, ron: 1, hermione: 1, draco: 0, luna: 0, neville: 2, dumbledore: 1, voldemort: 1, snape: 1, sirius: 3 } },
+      { text: "The strategist — you've already thought three steps ahead.", chars: { harry: 0, ron: 0, hermione: 2, draco: 2, luna: 1, neville: 0, dumbledore: 3, voldemort: 3, snape: 2, sirius: 0 } },
+      { text: "The one who keeps everyone calm and together.", chars: { harry: 1, ron: 3, hermione: 1, draco: 0, luna: 2, neville: 1, dumbledore: 2, voldemort: 0, snape: 0, sirius: 1 } },
+      { text: "The unexpected hero — even you didn't see it coming.", chars: { harry: 1, ron: 1, hermione: 0, draco: 0, luna: 2, neville: 3, dumbledore: 0, voldemort: 0, snape: 0, sirius: 0 } },
+    ]
+  },
+  {
+    text: "If you could change one thing about yourself, it would be...",
+    options: [
+      { text: "Nothing — you accept who you are.", chars: { harry: 1, ron: 0, hermione: 0, draco: 0, luna: 3, neville: 2, dumbledore: 3, voldemort: 0, snape: 0, sirius: 1 } },
+      { text: "Your temper — it gets you into trouble.", chars: { harry: 3, ron: 2, hermione: 1, draco: 1, luna: 0, neville: 0, dumbledore: 0, voldemort: 0, snape: 1, sirius: 2 } },
+      { text: "Your self-doubt — you're more capable than you believe.", chars: { harry: 1, ron: 2, hermione: 1, draco: 0, luna: 1, neville: 3, dumbledore: 0, voldemort: 0, snape: 1, sirius: 0 } },
+      { text: "The weight of your past — it follows you everywhere.", chars: { harry: 1, ron: 0, hermione: 0, draco: 2, luna: 0, neville: 0, dumbledore: 2, voldemort: 1, snape: 3, sirius: 2 } },
+    ]
+  }
+];
+
+const characters = {
+  harry: {
+    name: "Harry Potter",
+    emoji: "⚡",
+    house: "Gryffindor",
+    houseClass: "gryffindor",
+    desc: "You are the Chosen One — not because fate selected you, but because of the choices you make. Brave to the point of recklessness, fiercely loyal, and carrying burdens far heavier than most, you fight not for glory but for those you love.",
+    traits: ["Courageous", "Selfless", "Hot-headed", "Determined", "Compassionate"]
+  },
+  hermione: {
+    name: "Hermione Granger",
+    emoji: "📚",
+    house: "Gryffindor",
+    houseClass: "gryffindor",
+    desc: "Knowledge is your weapon and your armour. You face every challenge with preparation, intelligence, and a fierce moral conviction. Those who underestimate you do so only once.",
+    traits: ["Brilliant", "Principled", "Meticulous", "Brave", "Loyal"]
+  },
+  ron: {
+    name: "Ron Weasley",
+    emoji: "♟️",
+    house: "Gryffindor",
+    houseClass: "gryffindor",
+    desc: "You are the heart of every friendship you belong to. Funny, warmhearted, and braver than you ever give yourself credit for, you show up when it matters most — often in ways no one expected, including yourself.",
+    traits: ["Loyal", "Humourous", "Self-doubting", "Strategic", "Warm"]
+  },
+  draco: {
+    name: "Draco Malfoy",
+    emoji: "🐍",
+    house: "Slytherin",
+    houseClass: "slytherin",
+    desc: "Ambitious, cunning, and shaped by a world that expected much and gave little room to be yourself. Beneath the sharp exterior is someone who knows the difference between right and wrong — and is slowly learning to choose it.",
+    traits: ["Ambitious", "Cunning", "Proud", "Complex", "Conflicted"]
+  },
+  luna: {
+    name: "Luna Lovegood",
+    emoji: "🌙",
+    house: "Ravenclaw",
+    houseClass: "ravenclaw",
+    desc: "You see the world differently than most — and that is your greatest gift. Unbothered by the opinions of others, guided by curiosity and an open heart, you carry a quiet wisdom that others only glimpse in their best moments.",
+    traits: ["Whimsical", "Perceptive", "Kind", "Courageous", "Unconventional"]
+  },
+  neville: {
+    name: "Neville Longbottom",
+    emoji: "🌿",
+    house: "Gryffindor",
+    houseClass: "gryffindor",
+    desc: "The quiet hero. You have been underestimated your entire life — and you've proven every doubter wrong. Your bravery isn't the loud, flashy kind. It's the kind that stands up when everything is terrifying and there's every reason not to.",
+    traits: ["Resilient", "Gentle", "Brave", "Underestimated", "Loyal"]
+  },
+  dumbledore: {
+    name: "Albus Dumbledore",
+    emoji: "🔮",
+    house: "Gryffindor",
+    houseClass: "gryffindor",
+    desc: "Wise beyond measure and burdened by the knowledge that wisdom brings. You play a long game, understand that love is the deepest magic, and know that even the greatest among us must reckon with their past.",
+    traits: ["Wise", "Strategic", "Mysterious", "Compassionate", "Haunted"]
+  },
+  voldemort: {
+    name: "Lord Voldemort",
+    emoji: "💀",
+    house: "Slytherin",
+    houseClass: "slytherin",
+    desc: "Supremely intelligent and utterly relentless in pursuit of power. You feel the pull toward greatness with an intensity that others can barely fathom. The question is what you choose to do with that power.",
+    traits: ["Powerful", "Brilliant", "Driven", "Cold", "Fearful of mortality"]
+  },
+  snape: {
+    name: "Severus Snape",
+    emoji: "🖤",
+    house: "Slytherin",
+    houseClass: "slytherin",
+    desc: "Misunderstood, deeply complex, and capable of a love so profound it defined the course of history. You guard your heart fiercely, and only those who look closely enough see the extraordinary courage concealed within.",
+    traits: ["Complex", "Devoted", "Proud", "Secretive", "Courageous"]
+  },
+  sirius: {
+    name: "Sirius Black",
+    emoji: "🐾",
+    house: "Gryffindor",
+    houseClass: "gryffindor",
+    desc: "Wild, loyal, and burning with a reckless brilliance that no amount of darkness could extinguish. You live by your own rules, love fiercely, and would walk through fire for those who mean the world to you.",
+    traits: ["Bold", "Loyal", "Reckless", "Charismatic", "Fierce"]
+  }
+};
+
+let currentQuestion = 0;
+let scores = {};
+let selectedOption = null;
+
+// Init stars
+function initStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.setProperty('--d', (2 + Math.random() * 4) + 's');
+    star.style.setProperty('--o', (0.3 + Math.random() * 0.7).toFixed(2));
+    star.style.animationDelay = (Math.random() * 4) + 's';
+    container.appendChild(star);
+  }
+}
+
+function startQuiz() {
+  scores = {};
+  Object.keys(characters).forEach(k => scores[k] = 0);
+  currentQuestion = 0;
+  selectedOption = null;
+  document.getElementById('intro').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  renderQuestion();
+}
+
+const romanNumerals = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+const enchantmentNames = ['FIRST','SECOND','THIRD','FOURTH','FIFTH','SIXTH','SEVENTH','EIGHTH','NINTH','TENTH'];
+
+function renderQuestion() {
+  const q = questions[currentQuestion];
+  selectedOption = null;
+
+  document.getElementById('questionNum').textContent = `${romanNumerals[currentQuestion]} · THE ${enchantmentNames[currentQuestion]} ENCHANTMENT`;
+  document.getElementById('questionText').textContent = q.text;
+  document.getElementById('progressText').textContent = `Question ${currentQuestion + 1} of 10`;
+  document.getElementById('progressFill').style.width = ((currentQuestion + 1) / 10 * 100) + '%';
+
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = opt.text;
+    btn.onclick = () => selectOption(i, btn, opt.chars);
+    container.appendChild(btn);
+  });
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.classList.remove('visible');
+  nextBtn.textContent = currentQuestion === 9 ? '✦ Reveal My Character ✦' : 'Continue →';
+
+  // Refresh animation
+  const card = document.getElementById('questionCard');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = '';
+}
+
+function selectOption(idx, btn, chars) {
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedOption = { chars };
+  document.getElementById('nextBtn').classList.add('visible');
+}
+
+function nextQuestion() {
+  if (!selectedOption) return;
+  Object.entries(selectedOption.chars).forEach(([k, v]) => scores[k] += v);
+
+  if (currentQuestion < 9) {
+    currentQuestion++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('result').classList.remove('hidden');
+
+  const winner = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+  const char = characters[winner];
+
+  document.getElementById('resultName').textContent = char.name;
+  document.getElementById('resultEmoji').textContent = char.emoji;
+  document.getElementById('resultHouse').textContent = `✦ ${char.house} ✦`;
+  document.getElementById('resultHouse').className = `result-house ${char.houseClass}`;
+  document.getElementById('resultDesc').textContent = char.desc;
+
+  const traitsEl = document.getElementById('resultTraits');
+  traitsEl.innerHTML = char.traits.map(t => `<span class="trait">${t}</span>`).join('');
+}
+
+function restart() {
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('intro').classList.remove('hidden');
+}
+
+initStars();
+</script>
+</body>
+</html>
